@@ -1,1 +1,449 @@
-<!-- init -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3B1E6D">
+<title>비해당 학원 · 수업 가능 시간표 조사</title>
+<meta name="description" content="비해당 학원 수업 가능 시간표 조사">
+<style>
+  :root{
+    --purple:#3B1E6D;
+    --purple-deep:#2C1552;
+    --purple-soft:#F6F2FC;
+    --purple-line:#D3C4EC;
+    --purple-tint:#EDE5F9;
+    --ink:#1E1B26;
+    --muted:#6F6A7B;
+    --line:#E6E2EE;
+    --gray:#F5F5F7;
+    --gray-line:#DDDBE3;
+    --gray-ink:#8E8A99;
+    --red:#B3222A;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:#fff;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    font-size:15px;
+    line-height:1.5;
+    word-break:keep-all;
+    overflow-wrap:break-word;
+  }
+  .wrap{
+    width:100%;
+    max-width:430px;
+    margin:0 auto;
+    padding:22px 18px 34px;
+  }
+
+  /* ── header ── */
+  .brand{display:flex;align-items:center;gap:10px;min-height:30px}
+  .brand-logo{display:block;height:30px;width:auto;flex:0 0 auto}
+  .brand-sub{
+    font-size:11px;color:var(--muted);letter-spacing:1.2px;margin-left:auto;
+    align-self:flex-end;padding-bottom:3px;
+  }
+
+  h1{
+    margin:14px 0 5px;
+    font-size:21px;line-height:1.3;
+    font-weight:800;letter-spacing:-.7px;
+    color:var(--ink);
+  }
+  h1 b{color:var(--purple);font-weight:800}
+  .lede{margin:0 0 13px;font-size:13px;color:var(--muted);letter-spacing:-.2px}
+
+  /* ── notice ── */
+  .notice{
+    display:flex;gap:9px;align-items:flex-start;
+    background:var(--purple-soft);
+    border:1px solid var(--purple-tint);
+    border-radius:12px;
+    padding:10px 13px;
+    margin-bottom:14px;
+  }
+  .notice-ico{
+    flex:0 0 auto;width:17px;height:17px;border-radius:50%;
+    background:var(--purple);color:#fff;font-size:11px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .notice p{margin:0;font-size:12.5px;line-height:1.5;color:var(--purple-deep);letter-spacing:-.2px}
+  .notice p strong{font-weight:700}
+
+  /* ── timetable ── */
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:6px;
+  }
+  .day{
+    text-align:center;
+    font-size:12.5px;font-weight:700;letter-spacing:.6px;
+    color:var(--purple);
+    background:var(--purple-tint);
+    border-radius:9px;
+    padding:5px 0;
+    margin-bottom:1px;
+  }
+  .slot{
+    -webkit-appearance:none;appearance:none;
+    font:inherit;text-align:left;cursor:pointer;
+    display:flex;align-items:center;justify-content:space-between;gap:4px;
+    min-height:44px;
+    padding:0 9px 0 11px;
+    border-radius:11px;
+    border:1.5px solid var(--purple-line);
+    background:var(--purple-soft);
+    color:var(--purple);
+    transition:background .16s ease,border-color .16s ease,color .16s ease,transform .08s ease;
+  }
+  .slot:active{transform:scale(.975)}
+  .slot .t{font-size:12.5px;font-weight:600;letter-spacing:-.3px;white-space:nowrap}
+  .slot .b{
+    flex:0 0 auto;
+    font-size:10.5px;font-weight:700;letter-spacing:0;
+    color:#fff;background:var(--purple);
+    border-radius:999px;padding:2.5px 7.5px;
+    transition:background .16s ease,color .16s ease;
+  }
+  .slot.off{
+    background:var(--gray);
+    border-color:var(--gray-line);
+    color:#6A6577;
+  }
+  .slot.off .t{text-decoration:line-through;text-decoration-thickness:1.5px;font-weight:500}
+  .slot.off .b{background:#AFAABB;color:#fff}
+
+  /* ── fields ── */
+  .fields{margin-top:16px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12.5px;font-weight:700;letter-spacing:-.2px;margin-bottom:6px;color:var(--ink)}
+  .field label .req{color:var(--red);font-weight:700;margin-left:2px}
+  .field label .opt{color:var(--muted);font-weight:500;font-size:11.5px;margin-left:3px}
+  input[type=text],textarea{
+    width:100%;
+    font-family:inherit;
+    font-size:16px;
+    color:var(--ink);
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:12px 13px;
+    letter-spacing:-.3px;
+    transition:border-color .16s ease,box-shadow .16s ease;
+  }
+  input[type=text]{height:46px}
+  textarea{min-height:62px;resize:vertical;line-height:1.5}
+  input::placeholder,textarea::placeholder{color:#B6B2BF;font-size:14px;letter-spacing:-.2px}
+  input[type=text]:focus,textarea:focus{
+    outline:none;border-color:var(--purple);
+    box-shadow:0 0 0 3px rgba(59,30,109,.10);
+  }
+  .err{
+    display:none;margin:6px 0 0 2px;
+    font-size:11.5px;color:var(--red);letter-spacing:-.2px;
+  }
+  .field.invalid input{border-color:var(--red);box-shadow:0 0 0 3px rgba(179,34,42,.08)}
+  .field.invalid .err{display:block}
+
+  button.submit{
+    -webkit-appearance:none;appearance:none;
+    width:100%;border:0;cursor:pointer;
+    margin-top:6px;
+    height:52px;
+    border-radius:14px;
+    background:var(--purple);
+    color:#fff;
+    font-family:inherit;font-size:16px;font-weight:700;letter-spacing:-.3px;
+    box-shadow:0 8px 20px rgba(59,30,109,.22);
+    transition:background .16s ease,transform .08s ease,box-shadow .16s ease;
+  }
+  button.submit:active{transform:scale(.99);box-shadow:0 4px 12px rgba(59,30,109,.2)}
+  button.submit[disabled]{background:#C9C4D4;box-shadow:none;cursor:default}
+
+  .foot{
+    margin-top:16px;text-align:center;
+    font-size:11px;color:#A9A4B4;letter-spacing:.1px;line-height:1.6;
+  }
+
+  /* ── done ── */
+  #done{display:none;padding-top:6px}
+  #done.show{display:block;animation:fade .35s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .check{
+    width:56px;height:56px;border-radius:50%;
+    background:var(--purple);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    margin:14px auto 16px;
+    box-shadow:0 8px 20px rgba(59,30,109,.22);
+  }
+  .check svg{width:27px;height:27px}
+  #done h2{margin:0 0 6px;text-align:center;font-size:19px;font-weight:800;letter-spacing:-.6px}
+  #done .thanks{margin:0 0 20px;text-align:center;font-size:13px;color:var(--muted);letter-spacing:-.2px}
+  .summary{
+    border:1px solid var(--line);border-radius:14px;padding:14px 15px;background:#fff;
+  }
+  .summary .row{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid #F2F0F6}
+  .summary .row:last-child{border-bottom:0;padding-bottom:2px}
+  .summary .row:first-child{padding-top:0}
+  .summary .k{flex:0 0 62px;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:-.1px;padding-top:2px}
+  .summary .v{flex:1;font-size:12.5px;line-height:1.55;letter-spacing:-.2px;color:var(--ink);word-break:keep-all}
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{
+    display:inline-block;
+    font-size:11.5px;letter-spacing:-.2px;
+    padding:3px 8px;border-radius:7px;
+    border:1px solid var(--purple-tint);
+    background:var(--purple-soft);color:var(--purple);font-weight:600;
+  }
+  .chip.gray{border-color:#DCD9E3;background:#F4F3F7;color:#6C6779;font-weight:600;text-decoration:none}
+  .none-note{font-size:12.5px;color:var(--purple);font-weight:600}
+  .again{
+    display:block;width:100%;margin-top:18px;
+    background:none;border:0;cursor:pointer;font-family:inherit;
+    font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;
+    padding:8px 0;
+  }
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══ 설문 화면 ══ -->
+  <main id="form">
+    <div class="brand">
+      <img class="brand-logo" src="logo.png" width="663" height="182" alt="비해당 匪懈堂">
+      <div class="brand-sub">국어</div>
+    </div>
+
+    <h1>수업 가능 시간표 조사</h1>
+    <p class="lede">아이의 수업 시간을 정하기 위해 가능한 시간을 여쭙습니다.</p>
+
+    <div class="notice">
+      <div class="notice-ico">!</div>
+      <p><strong>안 되는 시간만</strong> 눌러 주세요. 모두 가능하시면 바로 제출하시면 됩니다.</p>
+    </div>
+
+    <div class="grid" id="grid" role="group" aria-label="요일별 수업 시간 선택">
+      <div class="day">월</div>
+      <div class="day">목</div>
+    </div>
+
+    <div class="fields">
+      <div class="field" id="nameField">
+        <label for="student-name">학생 이름<span class="req">*</span></label>
+        <input type="text" id="student-name" placeholder="예) 김원주" autocomplete="name" enterkeyhint="done">
+        <p class="err">학생 이름을 입력해 주세요.</p>
+      </div>
+
+      <div class="field">
+        <label for="memo">메모 / 기타 사항<span class="opt">선택</span></label>
+        <textarea id="memo" placeholder="형제 수업, 시간 조정 요청 등 편하게 적어 주세요."></textarea>
+      </div>
+
+      <button type="button" class="submit" id="submit">제출하기</button>
+    </div>
+
+    <p class="foot">비해당 학원 · 국어<br>입력하신 내용은 시간 배정 목적으로만 사용됩니다.</p>
+  </main>
+
+  <!-- ══ 완료 화면 ══ -->
+  <section id="done" aria-live="polite">
+    <div class="check">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
+    <h2>제출이 완료되었습니다!</h2>
+    <p class="thanks">감사합니다. 확인 후 수업 시간을 정해 안내드리겠습니다.</p>
+
+    <div class="summary">
+      <div class="row"><div class="k">학생</div><div class="v" id="sum-name">—</div></div>
+      <div class="row"><div class="k">불가 시간</div><div class="v" id="sum-off">—</div></div>
+      <div class="row"><div class="k">가능 시간</div><div class="v" id="sum-on">—</div></div>
+      <div class="row hidden" id="sum-memo-row"><div class="k">메모</div><div class="v" id="sum-memo"></div></div>
+    </div>
+
+    <button type="button" class="again" id="again">내용 다시 작성하기</button>
+    <p class="foot">비해당 학원 · 국어</p>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DAYS  = ["월", "목"];
+  var TIMES = ["오후 4–5시", "오후 5–6시", "오후 6–7시", "오후 7–8시", "오후 8–9시", "오후 9–10시"];
+
+  // Google Forms 연결 정보
+  var FORM_RESPONSE = "https://docs.google.com/forms/d/e/1FAIpQLSeC7gaGPt2NDbtAIMmzCom21fE-ThpmmeoeePxCp1VLkiatUw/formResponse";
+  var ENTRY = {
+    name: "entry.1618757603",
+    impossible: "entry.1812149010",
+    possible: "entry.1868409609",
+    memo: "entry.49454311"
+  };
+
+  var grid = document.getElementById("grid");
+  var formView = document.getElementById("form");
+  var doneView = document.getElementById("done");
+  var nameField = document.getElementById("nameField");
+  var nameInput = document.getElementById("student-name");
+  var memoInput = document.getElementById("memo");
+  var submitBtn = document.getElementById("submit");
+  var slots = [];      // {el, day, time, off}
+
+  /* ── 표 만들기 ── */
+  TIMES.forEach(function (time) {
+    DAYS.forEach(function (day) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "slot";
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", day + " " + time + " 가능");
+      b.innerHTML = '<span class="t">' + time + '</span><span class="b">가능</span>';
+      var item = { el: b, day: day, time: time, off: false };
+      b.addEventListener("click", function () {
+        item.off = !item.off;
+        paint(item);
+      });
+      slots.push(item);
+      grid.appendChild(b);
+    });
+  });
+
+  // 표의 12칸은 시간(행) → 요일(열) 순서로 배치되어, 한 줄에 월·목이 나란히 옵니다.
+
+  function paint(item) {
+    var b = item.el;
+    b.classList.toggle("off", item.off);
+    b.setAttribute("aria-pressed", item.off ? "true" : "false");
+    b.setAttribute("aria-label", item.day + " " + item.time + (item.off ? " 불가" : " 가능"));
+    b.querySelector(".b").textContent = item.off ? "불가" : "가능";
+  }
+
+  function label(s) { return s.day + " " + s.time; }
+
+  /* ── 전송 ── */
+  function send(data) {
+    var fd = new FormData();
+    Object.keys(data).forEach(function (k) { fd.append(k, data[k]); });
+
+    if (typeof fetch === "function") {
+      return fetch(FORM_RESPONSE, { method: "POST", mode: "no-cors", body: fd })
+        .catch(function () { iframePost(data); });
+    }
+    iframePost(data);
+    return Promise.resolve();
+  }
+
+  // fetch가 막힌 환경을 위한 대체 경로(숨은 iframe으로 실제 폼 전송)
+  function iframePost(data) {
+    var ifr = document.createElement("iframe");
+    ifr.name = "gf_sink_" + Date.now();
+    ifr.style.display = "none";
+    document.body.appendChild(ifr);
+    var f = document.createElement("form");
+    f.method = "POST";
+    f.action = FORM_RESPONSE;
+    f.target = ifr.name;
+    f.style.display = "none";
+    Object.keys(data).forEach(function (k) {
+      var i = document.createElement("input");
+      i.type = "hidden";
+      i.name = k;
+      i.value = data[k];
+      f.appendChild(i);
+    });
+    document.body.appendChild(f);
+    f.submit();
+    setTimeout(function () { f.remove(); }, 10000);
+  }
+
+  /* ── 제출 ── */
+  submitBtn.addEventListener("click", function () {
+    var name = nameInput.value.trim();
+    if (!name) {
+      nameField.classList.add("invalid");
+      nameInput.focus();
+      nameInput.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    nameField.classList.remove("invalid");
+
+    var offList = slots.filter(function (s) { return s.off; });
+    var onList  = slots.filter(function (s) { return !s.off; });
+
+    var data = {};
+    data[ENTRY.name] = name;
+    data[ENTRY.impossible] = offList.length
+      ? offList.map(label).join(", ")
+      : "없음(모두 가능)";
+    data[ENTRY.possible] = onList.length
+      ? onList.map(label).join(", ")
+      : "없음";
+    data[ENTRY.memo] = memoInput.value.trim();
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "보내는 중…";
+
+    send(data).then(function () {
+      showDone(name, offList, onList);
+    });
+  });
+
+  nameInput.addEventListener("input", function () {
+    if (nameInput.value.trim()) nameField.classList.remove("invalid");
+  });
+
+  /* ── 완료 화면 ── */
+  function chips(list) {
+    return '<div class="chips">' + list.map(function (s) {
+      return '<span class="chip' + (s.off ? " gray" : "") + '">' + label(s) + '</span>';
+    }).join("") + '</div>';
+  }
+
+  function showDone(name, offList, onList) {
+    document.getElementById("sum-name").textContent = name;
+
+    document.getElementById("sum-off").innerHTML = offList.length
+      ? chips(offList)
+      : '<span class="none-note">없음 (모든 시간 가능)</span>';
+
+    document.getElementById("sum-on").innerHTML = onList.length
+      ? chips(onList)
+      : '<span class="none-note">없음</span>';
+
+    var memo = memoInput.value.trim();
+    var memoRow = document.getElementById("sum-memo-row");
+    if (memo) {
+      document.getElementById("sum-memo").textContent = memo;
+      memoRow.classList.remove("hidden");
+    } else {
+      memoRow.classList.add("hidden");
+    }
+
+    formView.style.display = "none";
+    doneView.classList.add("show");
+    window.scrollTo(0, 0);
+  }
+
+  document.getElementById("again").addEventListener("click", function () {
+    doneView.classList.remove("show");
+    formView.style.display = "";
+    submitBtn.disabled = false;
+    submitBtn.textContent = "제출하기";
+    nameInput.value = "";
+    memoInput.value = "";
+    slots.forEach(function (s) { s.off = false; paint(s); });
+    window.scrollTo(0, 0);
+  });
+})();
+</script>
+</body>
+</html>
