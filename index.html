@@ -120,8 +120,7 @@
   .field{margin-bottom:10px}
   .field label{display:block;font-size:12.5px;font-weight:700;letter-spacing:-.2px;margin-bottom:5px;color:var(--ink)}
   .field label .req{color:var(--red);font-weight:700;margin-left:2px}
-  .field label .opt{color:var(--muted);font-weight:500;font-size:11.5px;margin-left:3px}
-  input[type=text],textarea{
+  input[type=text]{
     width:100%;
     font-family:inherit;
     font-size:16px;
@@ -134,9 +133,8 @@
     transition:border-color .16s ease,box-shadow .16s ease;
   }
   input[type=text]{height:44px}
-  textarea{min-height:52px;resize:vertical;line-height:1.5}
-  input::placeholder,textarea::placeholder{color:#B6B2BF;font-size:14px;letter-spacing:-.2px}
-  input[type=text]:focus,textarea:focus{
+  input::placeholder{color:#B6B2BF;font-size:14px;letter-spacing:-.2px}
+  input[type=text]:focus{
     outline:none;border-color:var(--purple);
     box-shadow:0 0 0 3px rgba(59,30,109,.10);
   }
@@ -205,7 +203,6 @@
     font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;
     padding:8px 0;
   }
-  .hidden{display:none !important}
 </style>
 </head>
 <body>
@@ -238,11 +235,6 @@
         <p class="err">학생 이름을 입력해 주세요.</p>
       </div>
 
-      <div class="field">
-        <label for="memo">메모 / 기타 사항<span class="opt">선택</span></label>
-        <textarea id="memo" placeholder="형제 수업, 시간 조정 요청 등 편하게 적어 주세요."></textarea>
-      </div>
-
       <button type="button" class="submit" id="submit">제출하기</button>
     </div>
 
@@ -261,7 +253,6 @@
       <div class="row"><div class="k">학생</div><div class="v" id="sum-name">—</div></div>
       <div class="row"><div class="k">불가 시간</div><div class="v" id="sum-off">—</div></div>
       <div class="row"><div class="k">가능 시간</div><div class="v" id="sum-on">—</div></div>
-      <div class="row hidden" id="sum-memo-row"><div class="k">메모</div><div class="v" id="sum-memo"></div></div>
     </div>
 
     <button type="button" class="again" id="again">내용 다시 작성하기</button>
@@ -282,8 +273,7 @@
   var ENTRY = {
     name: "entry.1618757603",
     impossible: "entry.1812149010",
-    possible: "entry.1868409609",
-    memo: "entry.49454311"
+    possible: "entry.1868409609"
   };
 
   var grid = document.getElementById("grid");
@@ -291,7 +281,6 @@
   var doneView = document.getElementById("done");
   var nameField = document.getElementById("nameField");
   var nameInput = document.getElementById("student-name");
-  var memoInput = document.getElementById("memo");
   var submitBtn = document.getElementById("submit");
   var slots = [];      // {el, day, time, off}
 
@@ -384,7 +373,6 @@
     data[ENTRY.possible] = onList.length
       ? onList.map(label).join(", ")
       : "없음";
-    data[ENTRY.memo] = memoInput.value.trim();
 
     submitBtn.disabled = true;
     submitBtn.textContent = "보내는 중…";
@@ -416,15 +404,6 @@
       ? chips(onList)
       : '<span class="none-note">없음</span>';
 
-    var memo = memoInput.value.trim();
-    var memoRow = document.getElementById("sum-memo-row");
-    if (memo) {
-      document.getElementById("sum-memo").textContent = memo;
-      memoRow.classList.remove("hidden");
-    } else {
-      memoRow.classList.add("hidden");
-    }
-
     formView.style.display = "none";
     doneView.classList.add("show");
     window.scrollTo(0, 0);
@@ -436,7 +415,6 @@
     submitBtn.disabled = false;
     submitBtn.textContent = "제출하기";
     nameInput.value = "";
-    memoInput.value = "";
     slots.forEach(function (s) { s.off = false; paint(s); });
     window.scrollTo(0, 0);
   });
