@@ -11,9 +11,16 @@
 </style>
 </head>
 <body>
-<iframe class="a" id="a" src="index.html"></iframe>
-<iframe class="b" id="b" src="index.html"></iframe>
+<iframe class="a" id="a"></iframe>
+<iframe class="b" id="b"></iframe>
 <pre id="out">measuring…</pre>
+<script>
+  (function () {
+    var v = location.search || '?v=1';
+    document.getElementById('a').src = 'index.html' + v;
+    document.getElementById('b').src = 'index.html' + v;
+  })();
+</script>
 <script>
   function metrics(f) {
     var d = f.contentDocument, w = f.contentWindow;
