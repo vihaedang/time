@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>preview 390</title>
+<style>
+  html,body{margin:0;padding:0;background:#fff}
+  .a{position:absolute;left:0;top:0;width:390px;height:844px;border:0}
+  .b{position:absolute;left:406px;top:0;width:390px;height:720px;border:1px solid #d0ccd8}
+  #out{position:absolute;left:820px;top:0;width:1000px;margin:0;font:12px/1.45 monospace;white-space:pre;color:#111}
+</style>
+</head>
+<body>
+<iframe class="a" id="a" src="index.html"></iframe>
+<iframe class="b" id="b" src="index.html"></iframe>
+<pre id="out">measuring…</pre>
+<script>
+  function metrics(f) {
+    var d = f.contentDocument, w = f.contentWindow;
+    var r = function (s) {
+      var e = d.querySelector(s); if (!e) return null;
+      var b = e.getBoundingClientRect();
+      return { top: Math.round(b.top * 10) / 10, bottom: Math.round(b.bottom * 10) / 10, h: Math.round(b.height * 10) / 10 };
+    };
+    return {
+      vw: w.innerWidth, vh: w.innerHeight,
+      scrollH: d.documentElement.scrollHeight,
+      bodyH: Math.round(d.body.getBoundingClientRect().height * 10) / 10,
+      brand: r('.brand'), h1: r('h1'), lede: r('.lede'), notice: r('.notice'),
+      noticeLines: Math.round(d.querySelector('.notice p').getBoundingClientRect().height / 18.75),
+      grid: r('.grid'), day: r('.day'), slot: r('.slot'),
+      label: r('.field label'), input: r('#student-name'), submit: r('button.submit'),
+      foot: r('.foot'), footLines: Math.round(d.querySelector('.foot').getBoundingClientRect().height / 16.3),
+      wrapPadding: getComputedStyle(d.querySelector('.wrap')).padding
+    };
+  }
+  function run() {
+    try {
+      document.getElementById('out').textContent = JSON.stringify({
+        a_844: metrics(document.getElementById('a')),
+        b_720: metrics(document.getElementById('b'))
+      }, null, 1);
+    } catch (e) {
+      document.getElementById('out').textContent = 'ERR ' + e;
+    }
+  }
+  window.addEventListener('load', function () { setTimeout(run, 500); });
+</script>
+</body>
+</html>
